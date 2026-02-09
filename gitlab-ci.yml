@@ -1,0 +1,60 @@
+before_script:
+    - source ~/.bashrc
+    - export NVM_DIR="$HOME/.nvm"
+    - echo $NVM_DIR
+    - source "$NVM_DIR/nvm.sh"
+    - nvm -v
+    - nvm use 20.9.0
+    - corepack enable
+    - pnpm config set registry https://registry.npmmirror.com
+    - pnpm install
+
+stages:
+    - install
+    - build
+    - deploy
+
+# # 使用官方 node 镜像，并确保包含 pnpm
+# image: node:lts
+
+# 全局缓存
+cache:
+    paths:
+        - node_modules/
+        - .pnpm-store/
+
+# 安装依赖
+install:
+    stage: install
+    script:
+        # - source ~/.bashrc
+        # - export NVM_DIR="$HOME/.nvm"
+        # - echo $NVM_DIR
+        # - source "$NVM_DIR/nvm.sh"
+        # - nvm -v
+        # - corepack enable
+        # - pnpm config set registry https://registry.npmmirror.com
+        - pnpm install
+    # artifacts:
+    #   paths:
+    #     - node_modules/
+    #     - .pnpm-store/
+
+# 打包项目
+build:
+    stage: build
+    script:
+        - pnpm run build:dev
+    artifacts:
+        paths:
+            - dist-dev/
+
+# 部署到目标服务器
+deploy:
+    stage: deploy
+    only:
+        - main # 仅在 main 分支推送时进行部署
+    script:
+        - echo "Deploying to server..."
+        - scp -P 10022 -r dist-dev/* wangshuai@10.61.248.10:/home/wangshuai/www/data_thinking_web/
+        # - ssh user@your-server "cd /path/to/deployment/directory && pm2 restart app"  # 假设用 pm2 来管理应用

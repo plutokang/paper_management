@@ -1,0 +1,582 @@
+import { useI18n } from '@/hooks/useI18n';
+import { useUserStore } from '@/stores/user';
+import type { RouteRecordRaw } from 'vue-router';
+import { usePermissionStore } from '@/stores/permission';
+import { createRouter, createWebHistory } from 'vue-router';
+
+const { t } = useI18n();
+
+export const constantRouters: RouteRecordRaw[] = [
+	{
+		path: '/',
+		name: 'home',
+		meta: {
+			title: t('pages.home.title'),
+			order: '00',
+			cache: true,
+		},
+		component: () => import('@/views/Home/Home.vue'),
+		// component: () => import('@/views/Dashboard/Dashboard.vue'),
+		
+		// component: () => import('@/views/Dashboard/Data/DatasetManagement/Annotation/Annotation.vue'),
+		// component: () => import('@/views/Dashboard/Data/DatasetManagement/DatasetManagement.vue'),
+	},
+	{
+		path: '/about',
+		name: 'about',
+		meta: {
+			title: t('pages.about.title'),
+			order: '01’',
+			cache: true,
+		},
+		component: () => import('@/views/About/About.vue'),
+	},
+	{
+		path: '/error',
+		name: 'error',
+		redirect: '/error/404',
+		meta: {
+			title: t('pages.error.title'),
+			order: '03',
+			cache: true,
+		},
+		children: [
+			{
+				path: '403',
+				name: 'noPermission',
+				props: {
+					type: '403',
+					cache: true,
+				},
+				meta: {
+					title: t('pages.error.noPermission'),
+					order: '03-01',
+				},
+				component: () => import('@/views/Error/Error.vue'),
+			},
+			{
+				path: '404',
+				name: 'pageNotFound',
+				props: {
+					type: '404',
+					cache: true,
+				},
+				meta: {
+					title: t('pages.error.pageError'),
+					order: '03-02',
+				},
+				component: () => import('@/views/Error/Error.vue'),
+			},
+			{
+				path: '500',
+				name: 'networkError',
+				props: {
+					type: '500',
+					cache: true,
+				},
+				meta: {
+					title: t('pages.error.networkError'),
+					order: '03-03',
+				},
+				component: () => import('@/views/Error/Error.vue'),
+			},
+		],
+	},
+	{
+		path: '/dashboard/feedback',
+		name: 'dashboard-feedback',
+		meta: {
+			title: '意见反馈',
+			order: '02-09',
+			cache: true,
+		},
+		component: () => import('@/views/Dashboard/Feedback/Feedback.vue'),
+	},
+];
+
+export const dynamicRouters: RouteRecordRaw[] = [
+	{
+		path: '/dashboard',
+		name: 'dashboard',
+		redirect: '/dashboard/home',
+		meta: {
+			title: t('pages.dashboard.title'),
+			order: '02',
+			cache: true,
+			hidden: false,
+		},
+		component: () => import('@/views/Dashboard/Dashboard.vue'),
+		children: [
+			{
+				path: 'home',
+				name: 'dashboard-home',
+				meta: {
+					title: t('pages.dashboard.home.title'),
+					affix: true,
+					icon: 'dashicons:dashboard',
+					order: '02-00',
+					cache: true,
+					hidden: false,
+				},
+				component: () => import('@/views/Dashboard/Home/Home.vue'),
+			},
+			{
+				path: 'model',
+				name: 'model',
+				meta: {
+					title: t('pages.dashboard.model.title'),
+					affix: false,
+					icon: 'carbon:model-alt',
+					order: '02-01',
+					cache: true,
+					hidden: false,
+				},
+				component: () => import('@/views/Dashboard/Model/Model.vue'),
+				children: [
+					{
+						path: 'overview',
+						name: 'model-overview',
+						meta: {
+							title: t('pages.dashboard.model.overview.title'),
+							affix: false,
+							order: '02-01-00',
+							cache: true,
+							hidden: true,
+						},
+						component: () => import('@/views/Dashboard/Model/Overview/Overview.vue'),
+					},
+					{
+						path: 'expert',
+						name: 'model-expert',
+						meta: {
+							title: t('pages.dashboard.model.expertEnv.title'),
+							affix: false,
+							order: '02-01-01',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Model/Expert/Expert.vue'),
+					},
+				],
+			},
+			{
+				path: 'resource',
+				name: 'resource',
+				meta: {
+					title: t('pages.dashboard.resource.title'),
+					affix: false,
+					icon: 'grommet-icons:resources',
+					order: '02-02',
+					cache: true,
+					hidden: false,
+				},
+				component: () => import('@/views/Dashboard/Resource/Resource.vue'),
+				children: [
+					{
+						path: 'overview',
+						name: 'resource-overview',
+						meta: {
+							title: t('pages.dashboard.resource.overview.title'),
+							affix: false,
+							order: '02-02-00',
+							// 缓存
+							cache: true,
+							// 是否隐藏
+							hidden: true,
+						},
+						component: () => import('@/views/Dashboard/Resource/Overview/Overview.vue'),
+					},
+					{
+						path: 'my-space',
+						name: 'resource-my-space',
+						meta: {
+							title: t('pages.dashboard.resource.mySpace.title'),
+							affix: false,
+							order: '02-02-01',
+							cache: false,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Resource/MySpace/MySpace.vue'),
+					},
+					{
+						path: 'cluster-management',
+						name: 'resource-cluster-management',
+						meta: {
+							title: t('pages.dashboard.resource.clusterManagement.title'),
+							affix: false,
+							order: '02-02-02',
+							cache: false,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Resource/ClusterManagement/ClusterManagement.vue'),
+					},
+					{
+						path: 'my-pvc',
+						name: 'resource-my-pvc',
+						meta: {
+							title: t('pages.dashboard.resource.myPvc.title')	,
+							affix: false,
+							order: '02-02-03',
+							// 缓存
+							cache: false,
+							// 是否隐藏
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Resource/MyPVC/MyPVC.vue'),
+					},
+				],
+			},
+			{
+				path: 'image',
+				name: 'image',
+				meta: {
+					title: t('pages.dashboard.image.title'),
+					affix: false,
+					icon: 'heroicons:cube-transparent',
+					order: '02-03',
+					cache: true,
+					hidden: false,
+				},
+				component: () => import('@/views/Dashboard/Image/Image.vue'),
+				children: [
+					{
+						path: 'overview',
+						name: 'image-overview',
+						meta: {
+							title: t('pages.dashboard.image.overview.title'),
+							affix: false,
+							order: '02-03-00',
+							cache: true,
+							hidden: true,
+						},
+						component: () => import('@/views/Dashboard/Image/Overview/Overview.vue'),
+					},
+					{
+						path: 'plaza',
+						name: 'image-plaza',
+						meta: {
+							title: t('pages.dashboard.image.plaza.title'),
+							affix: false,
+							order: '02-03-01',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Image/Plaza/Plaza.vue'),
+					},
+				],
+			},
+			{
+				path: 'application',
+				name: 'application',
+				meta: {
+					title: t('pages.dashboard.application.title'),
+					affix: false,
+					icon: 'icon-park-solid:all-application',
+					order: '02-04',
+					cache: true,
+					hidden: false,
+				},
+				component: () => import('@/views/Dashboard/Application/Application.vue'),
+				children: [
+					{
+						path: 'overview',
+						name: 'application-overview',
+						meta: {
+							title: t('pages.dashboard.application.overview.title'),
+							affix: false,
+							order: '02-04-00',
+							cache: true,
+							hidden: true,
+						},
+						component: () => import('@/views/Dashboard/Application/Overview/Overview.vue'),
+					},
+					{
+						path: 'plaza',
+						name: 'application-plaza',
+						meta: {
+							title: t('pages.dashboard.application.plaza.title'),
+							affix: false,
+							order: '02-04-01',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Application/Plaza/Plaza.vue'),
+					},
+				],
+			},
+			{
+				path: 'financial',
+				name: 'financial',
+				meta: {
+					title: t('pages.dashboard.financial.title'),
+					affix: false,
+					icon: 'uil:bill',
+					order: '02-05',
+					cache: true,
+					hidden: false,
+				},
+				component: () => import('@/views/Dashboard/Financial/Financial.vue'),
+				children: [
+					{
+						path: 'overview',
+						name: 'financial-overview',
+						meta: {
+							title: t('pages.dashboard.financial.overview.title'),
+							affix: false,
+							order: '02-05-00',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Financial/Overview/Overview.vue'),
+					},
+										{
+						path: 'discountRelease',
+						name: 'financial-discountRelease',
+						meta: {
+							title: t('pages.dashboard.financial.discountRelease.title'),
+							affix: false,
+							order: '02-05-01',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Financial/discountRelease/index.vue'),
+					},
+					{
+						path: 'detail',
+						name: 'financial-detail',
+						meta: {
+							title: t('pages.dashboard.financial.detail.title'),
+							affix: false,
+							order: '02-05-02',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Financial/Detail/Detail.vue'),
+					},
+				],
+			},
+			{
+				path: 'system',
+				name: 'system',
+				meta: {
+					title: t('pages.dashboard.system.title'),
+					affix: false,
+					icon: 'ant-design:setting-filled',
+					order: '02-06',
+					cache: true,
+					hidden: false,
+				},
+				component: () => import('@/views/Dashboard/System/System.vue'),
+				children: [
+					{
+						path: 'user-management',
+						name: 'system-user-management',
+						meta: {
+							title: t('pages.dashboard.system.userManagement.title'),
+							affix: false,
+							order: '02-06-01',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/System/UserManagement/UserManagement.vue'),
+					},
+					{
+						path: 'role-management',
+						name: 'system-role-management',
+						meta: {
+							title: t('pages.dashboard.system.roleManagement.title'),
+							affix: false,
+							order: '02-06-02',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/System/RoleManagement/RoleManagement.vue'),
+					},
+				],
+			},
+			{
+				path: 'data',
+				name: 'data',
+				meta: {
+					title: t('pages.dashboard.data.title'),
+					affix: false,
+					icon: 'icon-park-outline:data',
+					order: '02-07',
+					cache: true,
+					hidden: false,
+				},
+				component: () => import('@/views/Dashboard/Data/Data.vue'),
+				children: [
+					{
+						path: 'overview',
+						name: 'data-overview',
+						meta: {
+							title: t('pages.dashboard.data.overview.title'),
+							affix: false,
+							order: '02-07-00',
+							cache: true,
+							hidden: true,
+						},
+						component: () => import('@/views/Dashboard/Data/Overview/Overview.vue'),
+					},
+					{
+						path: 'dataset-management',
+						name: 'data-dataset-management',
+						meta: {
+							title: t('pages.dashboard.data.datasetManagement.title'),
+							affix: false,
+							order: '02-07-01',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Data/DatasetManagement/DatasetManagement.vue'),
+						children: [
+							{
+								path: 'annotation',
+								name: 'data-dataset-management-annotation',
+								meta: {
+									title: t('pages.dashboard.data.datasetManagement.annotation.title'),
+									affix: false,
+									order: '02-07-01-01',
+									cache: true,
+									hidden: false,
+								},
+								component: () =>
+									import('@/views/Dashboard/Data/DatasetManagement/Annotation/Annotation.vue'),
+							},
+						],
+					},
+				],
+			},
+			{
+				path: 'authentication',
+				name: 'authentication',
+				meta: {
+					title: t('pages.dashboard.authentication.title'),
+					affix: false,
+					icon: 'arcticons:japan-digital-authentication-app',
+					order: '02-08',
+					cache: true,
+					hidden: true,
+				},
+				component: () => import('@/views/Dashboard/Authentication/Authentication.vue'),
+				children: [
+					{
+						path: 'individual',
+						name: 'authentication-individual',
+						meta: {
+							title: t('pages.dashboard.authentication.individual.title'),
+							affix: false,
+							order: '02-08-01',
+							cache: true,
+							hidden: true,
+						},
+						component: () => import('@/views/Dashboard/Authentication/Individual/Individual.vue'),
+					},
+					{
+						path: 'enterprise',
+						name: 'authentication-enterprise',
+						meta: {
+							title: t('pages.dashboard.authentication.enterprise.title'),
+							affix: false,
+							order: '02-08-02',
+							cache: true,
+							hidden: true,
+						},
+						component: () => import('@/views/Dashboard/Authentication/Enterprise/Enterprise.vue'),
+					},
+				],
+			},
+			{
+				path: 'personal',
+				name: 'personal',
+				meta: {
+					title: t('pages.dashboard.personal.title'),
+					affix: false,
+					icon: 'mdi:account',
+					order: '02-08',
+					cache: true,
+					hidden: false,
+				},
+				component: () => import('@/views/Dashboard/Personal/Personal.vue'),
+				children: [
+					{
+						path: 'profile',
+						name: 'personal-profile',
+						meta: {
+							title: t('pages.dashboard.personal.profile.title'),
+							affix: false,
+							order: '02-08-00',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Personal/Profile/Profile.vue'),
+					},
+					{
+						path: 'safety',
+						name: 'personal-safety',
+						meta: {
+							title: t('pages.dashboard.personal.safety.title'),
+							affix: false,
+							order: '02-08-01',
+							cache: true,
+							hidden: false,
+						},
+						component: () => import('@/views/Dashboard/Personal/Safety/Safety.vue'),
+				component: () => import('@/views/Dashboard/Feedback/Feedback.vue'),
+			},
+		],
+	},
+];
+
+const WHITE_LIST = ['/', '/about', '/dashboard/feedback'];
+// const WHITE_LIST = ['/', '/about'];
+
+const router = createRouter({
+	history: createWebHistory(import.meta.env.BASE_URL),
+	routes: constantRouters,
+	strict: true,
+});
+
+router.beforeEach((to, from, next) => {
+	const userStore = useUserStore();
+	const permissionStore = usePermissionStore();
+
+	if (userStore.getInfo) {
+		// 如果用户已经登录
+		if (to.path in WHITE_LIST) {
+			next();
+		} else {
+			if (permissionStore.getIsAddRouters) {
+				// 已经添加过路由
+				next();
+			} else {
+				// 还没有添加过路由
+				permissionStore.generateRouters().then(() => {
+					// TODO:
+					permissionStore.getAddRouters.forEach(route => {
+						router.addRoute(route);
+					});
+					permissionStore.setIsAddRouters(true);
+
+					const redirect = decodeURIComponent((from.query.redirect || to.path) as string);
+					const nextData = to.path === redirect ? { ...to, replace: true } : { path: redirect };
+					next(nextData);
+				});
+			}
+		}
+	} else {
+		console.log('not login');
+		if (!WHITE_LIST.includes(to.path)) {
+			next('/');
+		} else {
+			next();
+		}
+	}
+});
+
+router.afterEach((to, from) => {
+	// TODO: 记录路由跳转
+});
+
+export default router;
